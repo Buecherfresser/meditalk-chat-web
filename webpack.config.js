@@ -30,6 +30,8 @@ const cssThemes = {
     "theme-dark": "./res/themes/dark/css/dark.pcss",
     "theme-light-custom": "./res/themes/light-custom/css/light-custom.pcss",
     "theme-dark-custom": "./res/themes/dark-custom/css/dark-custom.pcss",
+    "theme-meditalk-blue": "./res/themes/meditalk-blue/css/meditalk-blue.pcss",
+    "theme-discord-dark": "./res/themes/Discord-Dark/Discord-Dark-Theme.json",
 };
 
 // See docs/customisations.md

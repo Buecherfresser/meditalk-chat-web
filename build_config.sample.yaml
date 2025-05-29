@@ -19,7 +19,8 @@
 # The values of this are provided to `yarn add` for inclusion.
 modules:
     # An example of pulling a module from NPM
-    - "@vector-im/element-web-ilag-module@^0.0.1"
+    # - "@vector-im/element-web-ilag-module@^0.0.1"
 
     # An example of pulling a module from local filesystem during development
-    - "file:/home/user/development/element-web-ilag-module"
+    # - "file:/home/user/development/element-web-ilag-module"
+    - "file:/Users/jonas/Documents/Projekte/Meditalk/meditalk-matrix/element-web-ilag-module"
