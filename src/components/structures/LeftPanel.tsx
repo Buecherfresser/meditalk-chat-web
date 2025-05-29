@@ -338,30 +338,6 @@ export default class LeftPanel extends React.Component<IProps, IState> {
     }
 
     private renderSearchDialExplore(): React.ReactNode {
-        let dialPadButton: JSX.Element | undefined;
-
-        // If we have dialer support, show a button to bring up the dial pad to start a new call
-        if (this.state.supportsPstnProtocol) {
-            dialPadButton = (
-                <AccessibleButton
-                    className={classNames("mx_LeftPanel_dialPadButton", {})}
-                    onClick={this.onDialPad}
-                    title={_t("left_panel|open_dial_pad")}
-                />
-            );
-        }
-
-        let rightButton: JSX.Element | undefined;
-        if (this.state.activeSpace === MetaSpace.Home && shouldShowComponent(UIComponent.ExploreRooms)) {
-            rightButton = (
-                <AccessibleButton
-                    className="mx_LeftPanel_exploreButton"
-                    onClick={this.onExplore}
-                    title={_t("action|explore_rooms")}
-                />
-            );
-        }
-
         return (
             <div
                 className="mx_LeftPanel_filterContainer"
@@ -371,12 +347,47 @@ export default class LeftPanel extends React.Component<IProps, IState> {
                 role="search"
             >
                 <RoomSearch isMinimized={this.props.isMinimized} />
-
-                {dialPadButton}
-                {rightButton}
             </div>
         );
     }
+
+    // Patient Portal: Render dedicated patient actions section
+    // meditalk code
+    private renderPatientActions(): React.ReactNode {
+        return (
+            <div className="mx_LeftPanel_patientActions">
+                <h3 className="mx_LeftPanel_patientActions_title">Meditalk</h3>
+                <div className="mx_LeftPanel_patientActions_buttons">
+                    <AccessibleButton
+                        className="mx_LeftPanel_patientActionButton mx_LeftPanel_prescriptionButton"
+                        onClick={this.onPrescriptionRequest}
+                        title="Rezept anfordern"
+                    >
+                        <div className="mx_LeftPanel_patientActionButton_icon mx_LeftPanel_prescriptionButton_icon"></div>
+                        <span className="mx_LeftPanel_patientActionButton_name">Rezept anfordern</span>
+                    </AccessibleButton>
+                    <AccessibleButton
+                        className="mx_LeftPanel_patientActionButton mx_LeftPanel_contactPracticeButton"
+                        onClick={this.onContactPractice}
+                        title="Praxis kontaktieren"
+                    >
+                        <div className="mx_LeftPanel_patientActionButton_icon mx_LeftPanel_contactPracticeButton_icon"></div>
+                        <span className="mx_LeftPanel_patientActionButton_name">Praxis kontaktieren</span>
+                    </AccessibleButton>
+                </div>
+            </div>
+        );
+    }
+
+    // Patient Portal: Add prescription request handler
+    private onPrescriptionRequest = (): void => {
+        dis.fire(Action.OpenPrescriptionDialog);
+    };
+
+    // Patient Portal: Add contact practice handler
+    private onContactPractice = (): void => {
+        dis.fire(Action.ContactPractice);
+    };
 
     public render(): React.ReactNode {
         const useNewRoomList = SettingsStore.getValue("feature_new_room_list");
@@ -410,11 +421,12 @@ export default class LeftPanel extends React.Component<IProps, IState> {
                 ref={this.roomListRef}
             />
         );
-
         return (
             <div className={containerClasses}>
                 <div className="mx_LeftPanel_roomListContainer">
-                    {shouldShowComponent(UIComponent.FilterContainer) && this.renderSearchDialExplore()}
+                    {/* meditalk: Add dedicated patient actions */}
+                    {this.renderPatientActions()}
+                    {/* {shouldShowComponent(UIComponent.FilterContainer) && this.renderSearchDialExplore()} */}
                     {this.renderBreadcrumbs()}
                     {!this.props.isMinimized && <LegacyRoomListHeader onVisibilityChange={this.refreshStickyHeaders} />}
                     <nav className="mx_LeftPanel_roomListWrapper" aria-label={_t("common|rooms")}>

@@ -25,19 +25,19 @@ import MiniAvatarUploader, { AVATAR_SIZE } from "../views/elements/MiniAvatarUpl
 import PosthogTrackers from "../../PosthogTrackers";
 import EmbeddedPage from "./EmbeddedPage";
 
-const onClickSendDm = (ev: ButtonEvent): void => {
+const onClickPrescriptionRequest = (ev: ButtonEvent): void => {
     PosthogTrackers.trackInteraction("WebHomeCreateChatButton", ev);
-    dis.dispatch({ action: Action.CreateChat });
+    dis.dispatch({ action: Action.OpenPrescriptionDialog });
 };
 
-const onClickExplore = (ev: ButtonEvent): void => {
+const onClickMedicalHistory = (ev: ButtonEvent): void => {
     PosthogTrackers.trackInteraction("WebHomeExploreRoomsButton", ev);
-    dis.fire(Action.ViewRoomDirectory);
+    dis.dispatch({ action: Action.ViewMedicalInfo });
 };
 
-const onClickNewRoom = (ev: ButtonEvent): void => {
+const onClickContactPractice = (ev: ButtonEvent): void => {
     PosthogTrackers.trackInteraction("WebHomeCreateRoomButton", ev);
-    dis.dispatch({ action: Action.CreateRoom });
+    dis.dispatch({ action: Action.CreateChat });
 };
 
 interface IProps {
@@ -116,14 +116,14 @@ const HomePage: React.FC<IProps> = ({ justRegistered = false }) => {
             <div className="mx_HomePage_default_wrapper">
                 {introSection}
                 <div className="mx_HomePage_default_buttons">
-                    <AccessibleButton onClick={onClickSendDm} className="mx_HomePage_button_sendDm">
-                        {_tDom("onboarding|send_dm")}
+                    <AccessibleButton onClick={onClickPrescriptionRequest} className="mx_HomePage_button_sendDm">
+                        📋 Rezept anfordern
                     </AccessibleButton>
-                    <AccessibleButton onClick={onClickExplore} className="mx_HomePage_button_explore">
-                        {_tDom("onboarding|explore_rooms")}
+                    <AccessibleButton onClick={onClickMedicalHistory} className="mx_HomePage_button_explore">
+                        🏥 Medizinische Informationen
                     </AccessibleButton>
-                    <AccessibleButton onClick={onClickNewRoom} className="mx_HomePage_button_createGroup">
-                        {_tDom("onboarding|create_room")}
+                    <AccessibleButton onClick={onClickContactPractice} className="mx_HomePage_button_createGroup">
+                        💬 Praxis kontaktieren
                     </AccessibleButton>
                 </div>
             </div>

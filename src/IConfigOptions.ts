@@ -207,6 +207,13 @@ export interface IConfigOptions {
     };
 
     modules?: string[];
+
+    /**
+     * Patient Portal: Meditalk-specific configuration
+     */
+    meditalk?: {
+        doctor_user_id?: string; // Matrix user ID of the doctor for direct messaging
+    };
 }
 
 export interface ISsoRedirectOptions {

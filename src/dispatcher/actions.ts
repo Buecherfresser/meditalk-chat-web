@@ -386,4 +386,16 @@ export enum Action {
      * Open the create room dialog
      */
     CreateRoom = "view_create_room",
+
+    /**
+     * Patient Portal: Open the prescription request dialog  
+     * meditalk
+     */
+    OpenPrescriptionDialog = "open_prescription_dialog",
+
+    /**
+     * Patient Portal: Contact practice - automatically create room with doctor
+     * meditalk
+     */
+    ContactPractice = "contact_practice",
 }

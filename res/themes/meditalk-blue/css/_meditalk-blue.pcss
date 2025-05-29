@@ -1,76 +1,127 @@
-/* Meditalk Blue Theme Variables */
-/* This theme provides a professional blue color scheme suitable for medical/healthcare applications */
+/* Meditalk Patient Portal Theme Variables */
+/* Professional green color scheme for medical/healthcare patient interface */
 
 /* Override CSS custom properties (CSS variables) */
 :root {
-    /* Primary brand colors */
-    --cpd-color-text-action-accent: #0066cc;
-    --cpd-color-bg-action-primary-rest: #0066cc;
-    --cpd-color-bg-action-primary-hovered: #0052a3;
-    --cpd-color-bg-action-primary-pressed: #003d7a;
+    /* Primary brand colors - Medical green theme */
+    --cpd-color-text-action-accent: #2e7d32;
+    --cpd-color-bg-action-primary-rest: #4caf50;
+    --cpd-color-bg-action-primary-hovered: #43a047;
+    --cpd-color-bg-action-primary-pressed: #388e3c;
     
-    /* Background colors */
-    --cpd-color-bg-canvas-default: #f8fafc;
-    --cpd-color-bg-subtle-primary: #e2e8f0;
-    --cpd-color-bg-subtle-secondary: #f1f5f9;
+    /* Background colors - Soft, welcoming medical environment */
+    --cpd-color-bg-canvas-default: #f1f8e9;
+    --cpd-color-bg-subtle-primary: #e8f5e8;
+    --cpd-color-bg-subtle-secondary: #f8fdf8;
     
-    /* Text colors */
-    --cpd-color-text-primary: #1e293b;
-    --cpd-color-text-secondary: #475569;
-    --cpd-color-text-link-external: #0066cc;
+    /* Text colors - Clear, professional medical interface */
+    --cpd-color-text-primary: #1b4332;
+    --cpd-color-text-secondary: #2d5016;
+    --cpd-color-text-link-external: #2e7d32;
     
     /* Border colors */
-    --cpd-color-border-interactive-primary: #0066cc;
+    --cpd-color-border-interactive-primary: #4caf50;
     
-    /* Status colors */
-    --cpd-color-text-critical-primary: #dc2626;
-    --cpd-color-text-success-primary: #059669;
+    /* Status colors - Medical appropriate */
+    --cpd-color-text-critical-primary: #d32f2f;
+    --cpd-color-text-success-primary: #2e7d32;
+    --cpd-color-text-warning-primary: #f57f17;
     
     /* Icon colors */
-    --cpd-color-icon-accent-tertiary: #0066cc;
-    --cpd-color-icon-tertiary: #64748b;
+    --cpd-color-icon-accent-tertiary: #4caf50;
+    --cpd-color-icon-tertiary: #66bb6a;
+    
+    /* Patient-specific UI elements */
+    --meditalk-primary-green: #4caf50;
+    --meditalk-secondary-green: #81c784;
+    --meditalk-light-green: #c8e6c9;
+    --meditalk-dark-green: #2e7d32;
+    --meditalk-bg-light: #f1f8e9;
+    --meditalk-prescription-bg: #e8f5e8;
+    --meditalk-urgent-red: #d32f2f;
 }
 
 /* Override SCSS variables for compatibility */
-$accent: #0066cc;
-$primary-content: #1e293b;
-$secondary-content: #475569;
-$tertiary-content: #64748b;
-$background: #f8fafc;
-$panels: #f1f5f9;
-$system: #e2e8f0;
+$accent: #4caf50;
+$primary-content: #1b4332;
+$secondary-content: #2d5016;
+$tertiary-content: #388e3c;
+$background: #f1f8e9;
+$panels: #f8fdf8;
+$system: #e8f5e8;
 
 /* Custom theme-specific overrides */
-$accent-300: #93c5fd;
-$accent-500: #0066cc;
-$accent-700: #0052a3;
+$accent-300: #a5d6a7;
+$accent-500: #4caf50;
+$accent-700: #388e3c;
 
-/* Room list styling */
-$header-panel-bg-color: #e2e8f0;
-$header-panel-bg-hover: #cbd5e1;
-$spacePanel-bg-color: rgba(226, 232, 240, 0.8);
+/* Room list styling - Patient portal focused */
+$header-panel-bg-color: #e8f5e8;
+$header-panel-bg-hover: #c8e6c9;
+$spacePanel-bg-color: rgba(232, 245, 232, 0.9);
 
-/* Timeline and messaging */
-$event-highlight-bg-color: #dbeafe;
-$event-selected-color: #f1f5f9;
+/* Timeline and messaging - Medical communication focus */
+$event-highlight-bg-color: #e8f5e8;
+$event-selected-color: #f8fdf8;
 
 /* Menu and UI elements */
 $menu-bg-color: #ffffff;
-$menu-border-color: #cbd5e1;
-$menu-selected-color: #dbeafe;
+$menu-border-color: #c8e6c9;
+$menu-selected-color: #e8f5e8;
 
-/* Input fields */
-$input-border-color: #cbd5e1;
-$input-placeholder: #94a3b8;
+/* Input fields - Patient-friendly */
+$input-border-color: #a5d6a7;
+$input-placeholder: #66bb6a;
 
 /* Tooltips */
-$tooltip-timeline-bg-color: #1e293b;
+$tooltip-timeline-bg-color: #2e7d32;
 $tooltip-timeline-fg-color: #ffffff;
 
 /* Focus and selection states */
-$focus-bg-color: #dbeafe;
+$focus-bg-color: #e8f5e8;
 $selection-fg-color: #ffffff;
 
 /* Blockquotes and code */
-$blockquote-bar-color: #0066cc;
-$rte-code-bg-color: #f1f5f9; 
+$blockquote-bar-color: #4caf50;
+$rte-code-bg-color: #f8fdf8;
+
+/* Patient Portal Specific Styles */
+/* Header branding */
+.mx_MatrixChat_wrapper {
+    --accent: var(--meditalk-primary-green);
+    --primary-color: var(--meditalk-primary-green);
+}
+
+/* Patient portal welcome area */
+.mx_HomePage_default {
+    background: linear-gradient(135deg, var(--meditalk-light-green) 0%, var(--meditalk-bg-light) 100%);
+}
+
+/* Prescription request highlighting */
+.mx_PrescriptionRequest {
+    background: var(--meditalk-prescription-bg);
+    border-left: 4px solid var(--meditalk-primary-green);
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+}
+
+/* Medical document styling */
+.mx_MedicalDocument {
+    background: var(--meditalk-light-green);
+    border: 1px solid var(--meditalk-secondary-green);
+    border-radius: 6px;
+}
+
+/* Patient communication thread */
+.mx_PatientThread {
+    border-left: 3px solid var(--meditalk-primary-green);
+    padding-left: 12px;
+}
+
+/* Urgent medical notifications */
+.mx_UrgentMedical {
+    background: #ffebee;
+    border-left: 4px solid var(--meditalk-urgent-red);
+    color: var(--meditalk-urgent-red);
+} 

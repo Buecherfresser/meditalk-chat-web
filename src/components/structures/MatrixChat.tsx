@@ -929,6 +929,26 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                     true,
                 );
                 break;
+            case Action.OpenPrescriptionDialog: {
+                // Patient Portal: Open prescription request dialog
+                const PrescriptionRequestDialog = lazy(() => import("../views/dialogs/PrescriptionRequestDialog"));
+                Modal.createDialog(PrescriptionRequestDialog, {}, "mx_PrescriptionRequestDialog_wrapper");
+                break;
+            }
+            case Action.ContactPractice: {
+                // Patient Portal: Automatically create DM with doctor
+                const doctorUserId = this.getDoctorUserId();
+                console.log("doctorUserId", doctorUserId);
+                if (doctorUserId) {
+                    this.chatCreateOrReuse(doctorUserId);
+                } else {
+                    // Fallback to regular create chat dialog if no doctor configured
+                    logger.warn("No doctor user ID configured, falling back to create chat dialog");
+                    showStartChatInviteDialog("");
+                    this.viewSomethingBehindModal();
+                }
+                break;
+            }
         }
     };
 
@@ -1186,6 +1206,29 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         if (shouldCreate) {
             createRoom(MatrixClientPeg.safeGet(), opts!);
         }
+    }
+
+    /**
+     * Patient Portal: Get the doctor's user ID for direct messaging
+     * This can be configured in the config.json under meditalk.doctor_user_id
+     * or falls back to a default value
+     * meditalk code
+     */
+    private getDoctorUserId(): string | null {
+        const config = SdkConfig.get();
+        
+        // Try to get from config.meditalk.doctor_user_id
+        const configDoctorId = config.meditalk?.doctor_user_id;
+        if (configDoctorId && typeof configDoctorId === 'string') {
+            return configDoctorId;
+        }
+        
+        // Fallback to a default doctor user ID (replace with your actual doctor's Matrix ID)
+        const defaultDoctorId = "@jonas2:meditalktest.de";
+        
+        // In production, you might want to return null here to force configuration
+        logger.warn(`No doctor user ID configured in config.meditalk.doctor_user_id, using default: ${defaultDoctorId}`);
+        return defaultDoctorId;
     }
 
     private chatCreateOrReuse(userId: string): void {
