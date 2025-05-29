@@ -1,8 +1,8 @@
 {
-    "name": "element-web",
+    "name": "meditalk-web",
     "version": "1.11.101",
-    "description": "Element: the future of secure communication",
-    "author": "New Vector Ltd.",
+    "description": "Meditalk: a element based medical communication platform",
+    "author": "Jonas Drechsel",
     "repository": {
         "type": "git",
         "url": "https://github.com/element-hq/element-web"
