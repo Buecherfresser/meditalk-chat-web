@@ -141,6 +141,8 @@ import { type OpenForwardDialogPayload } from "../../dispatcher/payloads/OpenFor
 import { ShareFormat, type SharePayload } from "../../dispatcher/payloads/SharePayload";
 import Markdown from "../../Markdown";
 import { sanitizeHtmlParams } from "../../Linkify";
+import { getDoctorUserId } from "../../utils/meditalk/doctor.util";
+import { type SendMessageToUserPayload } from "../../dispatcher/payloads/SendMessageToUserPayload";
 
 // legacy export
 export { default as Views } from "../../Views";
@@ -930,14 +932,14 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 );
                 break;
             case Action.OpenPrescriptionDialog: {
-                // Patient Portal: Open prescription request dialog
+                // meditalk: Open prescription request dialog
                 const PrescriptionRequestDialog = lazy(() => import("../views/dialogs/PrescriptionRequestDialog"));
                 Modal.createDialog(PrescriptionRequestDialog, {}, "mx_PrescriptionRequestDialog_wrapper");
                 break;
             }
             case Action.ContactPractice: {
-                // Patient Portal: Automatically create DM with doctor
-                const doctorUserId = this.getDoctorUserId();
+                // meditalk: Automatically create DM with doctor
+                const doctorUserId = getDoctorUserId();
                 console.log("doctorUserId", doctorUserId);
                 if (doctorUserId) {
                     this.chatCreateOrReuse(doctorUserId);
@@ -947,6 +949,14 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                     showStartChatInviteDialog("");
                     this.viewSomethingBehindModal();
                 }
+                break;
+            }
+            case Action.SendMessageToUser: {
+                const { userId, message, htmlMessage } = payload as SendMessageToUserPayload; // meditalk: cast to SendMessageToUserPayload
+                if (userId && message) {
+                    this.chatCreateOrReuse(userId);
+                }
+                this.sendMessageToUser(userId, message, htmlMessage); // meditalk: pass htmlMessage
                 break;
             }
         }
@@ -1208,29 +1218,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         }
     }
 
-    /**
-     * Patient Portal: Get the doctor's user ID for direct messaging
-     * This can be configured in the config.json under meditalk.doctor_user_id
-     * or falls back to a default value
-     * meditalk code
-     */
-    private getDoctorUserId(): string | null {
-        const config = SdkConfig.get();
-        
-        // Try to get from config.meditalk.doctor_user_id
-        const configDoctorId = config.meditalk?.doctor_user_id;
-        if (configDoctorId && typeof configDoctorId === 'string') {
-            return configDoctorId;
-        }
-        
-        // Fallback to a default doctor user ID (replace with your actual doctor's Matrix ID)
-        const defaultDoctorId = "@jonas2:meditalktest.de";
-        
-        // In production, you might want to return null here to force configuration
-        logger.warn(`No doctor user ID configured in config.meditalk.doctor_user_id, using default: ${defaultDoctorId}`);
-        return defaultDoctorId;
-    }
-
+    // meditalk
     private chatCreateOrReuse(userId: string): void {
         // Use a deferred action to reshow the dialog once the user has registered
         if (MatrixClientPeg.safeGet().isGuest()) {
@@ -1260,6 +1248,19 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 action: "start_chat",
                 user_id: userId,
             });
+        }
+    }
+
+    // meditalk
+    private sendMessageToUser(userId: string, message: string, htmlMessage?: string): void { // meditalk: add htmlMessage param
+        const client = MatrixClientPeg.safeGet();
+        const dmRoom = findDMForUser(client, userId);
+        if (dmRoom) {
+            if (htmlMessage) { // meditalk: check for htmlMessage
+                client.sendHtmlMessage(dmRoom.roomId, null, message, htmlMessage);
+            } else {
+                client.sendTextMessage(dmRoom.roomId, null, message); // meditalk: use sendTextMessage for plain text
+            }
         }
     }
 

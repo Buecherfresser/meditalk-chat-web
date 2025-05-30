@@ -30,11 +30,6 @@ const onClickPrescriptionRequest = (ev: ButtonEvent): void => {
     dis.dispatch({ action: Action.OpenPrescriptionDialog });
 };
 
-const onClickMedicalHistory = (ev: ButtonEvent): void => {
-    PosthogTrackers.trackInteraction("WebHomeExploreRoomsButton", ev);
-    dis.dispatch({ action: Action.ViewMedicalInfo });
-};
-
 const onClickContactPractice = (ev: ButtonEvent): void => {
     PosthogTrackers.trackInteraction("WebHomeCreateRoomButton", ev);
     dis.dispatch({ action: Action.CreateChat });
@@ -117,13 +112,10 @@ const HomePage: React.FC<IProps> = ({ justRegistered = false }) => {
                 {introSection}
                 <div className="mx_HomePage_default_buttons">
                     <AccessibleButton onClick={onClickPrescriptionRequest} className="mx_HomePage_button_sendDm">
-                        📋 Rezept anfordern
-                    </AccessibleButton>
-                    <AccessibleButton onClick={onClickMedicalHistory} className="mx_HomePage_button_explore">
-                        🏥 Medizinische Informationen
+                        Rezept anfordern
                     </AccessibleButton>
                     <AccessibleButton onClick={onClickContactPractice} className="mx_HomePage_button_createGroup">
-                        💬 Praxis kontaktieren
+                        Praxis kontaktieren
                     </AccessibleButton>
                 </div>
             </div>

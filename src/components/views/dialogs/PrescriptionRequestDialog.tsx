@@ -3,13 +3,14 @@ meditalk file
 */
 
 import React, { useState } from "react";
-import { Room } from "matrix-js-sdk/src/matrix";
-import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
 import { _t } from "../../../languageHandler";
 import BaseDialog from "./BaseDialog";
 import DialogButtons from "../elements/DialogButtons";
 import Field from "../elements/Field";
-import { ButtonEvent } from "../elements/AccessibleButton";
+import { getDoctorUserId } from "../../../utils/meditalk/doctor.util";
+import { Action } from "../../../dispatcher/actions";
+import dis from "../../../dispatcher/dispatcher";
+import { SendMessageToUserPayload } from "../../../dispatcher/payloads/SendMessageToUserPayload";
 
 interface IProps {
     onFinished: (success?: boolean) => void;
@@ -26,46 +27,63 @@ Vertraulichkeit kann nicht übernommen werden.
 
 export default function PrescriptionRequestDialog({ onFinished }: IProps): React.JSX.Element {
     const [medication, setMedication] = useState("");
-    const [dosage, setDosage] = useState("");
+    const [medicamentFrequency, setDosage] = useState("");
     const [reason, setReason] = useState("");
     const [urgency, setUrgency] = useState("normal");
-
-    const matrixClient = useMatrixClientContext();
 
     const onCancel = (): void => {
         onFinished(false);
     };
 
-    const onSubmit = async (ev: ButtonEvent): Promise<void> => {
-        ev.preventDefault();
-        
-        if (!matrixClient) return;
+    const onSubmit = async (): Promise<void> => {
 
-        // Find the practice room (for demo, we'll send to first available room)
-        const rooms = matrixClient.getVisibleRooms();
-        const practiceRoom = rooms.find((room: Room) => room.getMyMembership() === "join") || rooms[0];
-
-        if (!practiceRoom) {
-            console.error("No practice room found");
+        const doctorUserId = getDoctorUserId();
+        if (!doctorUserId) {
+            console.error("Doctor user ID not found. Cannot send prescription request.");
+            // Optionally, show an error to the user in the UI
+            onFinished(false);
             return;
         }
 
         // Format prescription request message
-        const prescriptionRequest = `
-📋 **REZEPTANFRAGE**
+        const textContent = `
+📋 REZEPTANFRAGE
 
-**Medikament:** ${medication}
-**Dosierung:** ${dosage}
-**Grund:** ${reason}
-**Dringlichkeit:** ${urgency === "urgent" ? "🔴 Dringend" : "🟢 Normal"}
+Medikament: ${medication}
+Häufigkeit: ${medicamentFrequency}
+Grund: ${reason}
+Dringlichkeit: ${urgency === "urgent" ? "🔴 Dringend" : "🟢 Normal"}
 
-**Angefragt am:** ${new Date().toLocaleString("de-DE")}
+Angefragt am: ${new Date().toLocaleString("de-DE")}
 
 ${LEGAL_DISCLAIMER}
         `;
 
+        const htmlContent = `
+<div color:"red">
+    <p><strong>📋 REZEPTANFRAGE</strong></p>
+    <p><strong>Für:</strong> ${medication}</p>
+    <details>
+        <summary>Details anzeigen</summary>
+        <br>
+        <p><strong>Häufigkeit:</strong> ${medicamentFrequency}</p>
+        <p><strong>Grund:</strong> ${reason}</p>
+        <p><strong>Dringlichkeit:</strong> ${urgency === "urgent" ? "🔴 Dringend" : "🟢 Normal"}</p>
+        <p><em>Angefragt am: ${new Date().toLocaleString("de-DE")}</em></p>
+        <hr>
+        <p><small>${LEGAL_DISCLAIMER.replace(/\n/g, "<br />")}</small></p>
+    </details>
+</div>
+        `;
+
         try {
-            await matrixClient.sendTextMessage(practiceRoom.roomId, prescriptionRequest);
+            // await matrixClient.sendTextMessage(practiceRoom.roomId, prescriptionRequest);
+            dis.dispatch<SendMessageToUserPayload>({
+                action: Action.SendMessageToUser,
+                userId: doctorUserId,
+                message: textContent,
+                htmlMessage: htmlContent,
+            });
             onFinished(true);
         } catch (error) {
             console.error("Failed to send prescription request:", error);
@@ -98,7 +116,7 @@ ${LEGAL_DISCLAIMER}
 
                     <Field
                         label="Dosierung"
-                        value={dosage}
+                        value={medicamentFrequency}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDosage(e.target.value)}
                         placeholder="z.B. 1x täglich nach dem Essen"
                     />

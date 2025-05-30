@@ -398,4 +398,10 @@ export enum Action {
      * meditalk
      */
     ContactPractice = "contact_practice",
+
+    /**
+     * Patient Portal: Send message to user
+     * meditalk
+     */
+    SendMessageToUser = "send_message_to_user",
 }
