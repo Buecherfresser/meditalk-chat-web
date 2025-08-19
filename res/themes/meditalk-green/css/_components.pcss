@@ -1,0 +1,291 @@
+/*
+ * Meditalk Green Theme - Patient-Focused Medical Theme
+ * Professional, trustworthy design for patient-doctor communication
+ */
+
+/* Medical Color Palette */
+:root {
+    /* Primary Medical Colors */
+    --meditalk-primary: #2d6a4f; /* Medical green */
+    --meditalk-primary-light: #52b788; /* Lighter medical green */
+    --meditalk-primary-dark: #1b5e20; /* Darker medical green */
+
+    /* Secondary Colors */
+    --meditalk-secondary: #074f57; /* Professional teal */
+    --meditalk-accent: #0077be; /* Medical blue */
+    --meditalk-accent-light: #e8f4fd; /* Light blue for backgrounds */
+
+    /* Neutral Colors */
+    --meditalk-white: #ffffff;
+    --meditalk-light-gray: #f8f9fa;
+    --meditalk-gray: #e9ecef;
+    --meditalk-dark-gray: #6c757d;
+    --meditalk-text: #212529;
+    --meditalk-text-secondary: #495057;
+
+    /* Status Colors */
+    --meditalk-success: #28a745;
+    --meditalk-warning: #ffc107;
+    --meditalk-error: #dc3545;
+
+    /* Shadows */
+    --meditalk-shadow-light: 0 2px 4px rgba(0, 0, 0, 0.1);
+    --meditalk-shadow-medium: 0 4px 12px rgba(0, 0, 0, 0.15);
+    --meditalk-shadow-heavy: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* Authentication Page Styling */
+.mx_AuthPage {
+    background: linear-gradient(135deg, var(--meditalk-light-gray) 0%, var(--meditalk-white) 100%);
+    min-height: 100vh;
+}
+
+.mx_AuthBody {
+    background: var(--meditalk-white);
+    border-radius: 12px;
+    box-shadow: var(--meditalk-shadow-medium);
+    border: 1px solid var(--meditalk-gray);
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 32px;
+}
+
+/* Meditalk Header Styling */
+.mx_MeditalkAuth_header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--meditalk-primary);
+}
+
+.mx_MeditalkAuth_header h1,
+.mx_MeditalkAuth_header h2 {
+    color: var(--meditalk-primary);
+    font-family:
+        "Inter",
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+}
+
+.mx_MeditalkAuth_subtitle {
+    color: var(--meditalk-text-secondary);
+    font-size: 16px;
+    margin: 0;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+/* Form Field Styling */
+.mx_AuthBody_fieldRow {
+    margin-bottom: 20px;
+    display: flex;
+    gap: 16px;
+}
+
+.mx_AuthBody_fieldRow > .mx_Field {
+    flex: 1;
+}
+
+.mx_Field {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.mx_Field_input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--meditalk-gray);
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: inherit;
+    background: var(--meditalk-white);
+    color: var(--meditalk-text);
+    transition: all 0.2s ease;
+}
+
+.mx_Field_input:focus {
+    outline: none;
+    border-color: var(--meditalk-primary);
+    box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.1);
+}
+
+.mx_Field_input::placeholder {
+    color: var(--meditalk-dark-gray);
+}
+
+.mx_Field_label {
+    position: absolute;
+    top: -8px;
+    left: 12px;
+    background: var(--meditalk-white);
+    padding: 0 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--meditalk-text-secondary);
+    z-index: 1;
+}
+
+/* Username Preview Styling */
+.mx_RegistrationForm_usernamePreview {
+    background: linear-gradient(135deg, var(--meditalk-accent-light) 0%, #f0f9ff 100%);
+    border: 1px solid var(--meditalk-accent);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--meditalk-text);
+}
+
+.mx_RegistrationForm_usernamePreview strong {
+    color: var(--meditalk-primary);
+    font-weight: 600;
+}
+
+/* Button Styling */
+.mx_Login_submit {
+    width: 100%;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, var(--meditalk-primary) 0%, var(--meditalk-primary-dark) 100%);
+    color: var(--meditalk-white);
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 24px;
+    box-shadow: var(--meditalk-shadow-light);
+}
+
+.mx_Login_submit:hover {
+    background: linear-gradient(135deg, var(--meditalk-primary-dark) 0%, var(--meditalk-primary) 100%);
+    box-shadow: var(--meditalk-shadow-medium);
+    transform: translateY(-1px);
+}
+
+.mx_Login_submit:active {
+    transform: translateY(0);
+    box-shadow: var(--meditalk-shadow-light);
+}
+
+.mx_Login_submit:disabled {
+    background: var(--meditalk-dark-gray);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Link Styling */
+.mx_AuthBody_changeFlow a {
+    color: var(--meditalk-primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.mx_AuthBody_changeFlow a:hover {
+    color: var(--meditalk-primary-dark);
+    text-decoration: underline;
+}
+
+/* Error Styling */
+.mx_Login_error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: var(--meditalk-error);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+/* Patient-Focused Medical Icons */
+.mx_MeditalkAuth_header::before {
+    content: "👩‍⚕️";
+    font-size: 32px;
+    display: block;
+    margin-bottom: 16px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .mx_AuthBody {
+        margin: 16px;
+        padding: 24px;
+        max-width: none;
+    }
+
+    .mx_AuthBody_fieldRow {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .mx_MeditalkAuth_header h1,
+    .mx_MeditalkAuth_header h2 {
+        font-size: 24px;
+    }
+}
+
+/* Professional Trust Indicators */
+.mx_MeditalkAuth_trustIndicators {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--meditalk-gray);
+    font-size: 12px;
+    color: var(--meditalk-text-secondary);
+}
+
+.mx_MeditalkAuth_trustIndicator {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mx_MeditalkAuth_trustIndicator::before {
+    content: "🔒";
+    font-size: 14px;
+}
+
+/* Loading States */
+.mx_Login_loader .mx_Spinner {
+    border-color: var(--meditalk-primary);
+    border-top-color: transparent;
+}
+
+/* Focus Management for Accessibility */
+.mx_Field_input:focus-visible {
+    outline: 2px solid var(--meditalk-primary);
+    outline-offset: 2px;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    .mx_Field_input {
+        border-width: 3px;
+    }
+
+    .mx_Login_submit {
+        border: 2px solid var(--meditalk-primary-dark);
+    }
+}
+
+/* Dark Mode Considerations */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --meditalk-white: #1a1a1a;
+        --meditalk-light-gray: #2a2a2a;
+        --meditalk-gray: #404040;
+        --meditalk-text: #ffffff;
+        --meditalk-text-secondary: #b0b0b0;
+    }
+}

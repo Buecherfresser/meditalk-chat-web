@@ -532,17 +532,17 @@ export default class LoginComponent extends React.PureComponent<IProps, IState> 
             <AuthPage>
                 <AuthHeader disableLanguageSelector={this.props.isSyncing || this.state.busyLoggingIn} />
                 <AuthBody>
-                    <h1>
-                        {_t("action|sign_in")}
-                        {loader}
-                    </h1>
+                    <div className="mx_MeditalkAuth_header">
+                        <h1>
+                            Meditalk Anmeldung
+                            {loader}
+                        </h1>
+                        <p className="mx_MeditalkAuth_subtitle">
+                            Sichere Kommunikation zwischen Arzt und Patient
+                        </p>
+                    </div>
                     {errorTextSection}
                     {serverDeadSection}
-                    <ServerPicker
-                        serverConfig={this.props.serverConfig}
-                        onServerConfigChange={this.props.onServerConfigChange}
-                        disabled={this.isBusy()}
-                    />
                     {this.renderLoginComponentForFlows()}
                     {footer}
                 </AuthBody>

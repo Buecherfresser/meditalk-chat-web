@@ -141,7 +141,7 @@ import { type OpenForwardDialogPayload } from "../../dispatcher/payloads/OpenFor
 import { ShareFormat, type SharePayload } from "../../dispatcher/payloads/SharePayload";
 import Markdown from "../../Markdown";
 import { sanitizeHtmlParams } from "../../Linkify";
-import { getDoctorUserId } from "../../utils/meditalk/doctor.util";
+import { getDoctorUserId, isDoctor, ensureDoctorDMExists } from "../../utils/meditalk/doctor.util";
 import { type SendMessageToUserPayload } from "../../dispatcher/payloads/SendMessageToUserPayload";
 
 // legacy export
@@ -696,11 +696,22 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 });
                 this.notifyNewScreen("forgot_password");
                 break;
-            case "start_chat":
-                createRoom(MatrixClientPeg.safeGet(), {
+            case "start_chat": {
+                // meditalk: Enable encryption by default for doctor-patient communication
+                const createRoomOptions: IOpts = {
                     dmUserId: payload.user_id,
-                });
+                };
+
+                // If this is communication with a doctor, enable encryption by default
+                if (isDoctor(payload.user_id)) {
+                    createRoomOptions.encryption = true;
+                } else {
+                    break;
+                }
+
+                createRoom(MatrixClientPeg.safeGet(), createRoomOptions);
                 break;
+            }
             case "leave_room":
                 this.leaveRoom(payload.room_id);
                 break;
@@ -1219,7 +1230,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     }
 
     // meditalk
-    private chatCreateOrReuse(userId: string): void {
+    private async chatCreateOrReuse(userId: string): Promise<void> {
         // Use a deferred action to reshow the dialog once the user has registered
         if (MatrixClientPeg.safeGet().isGuest()) {
             dis.dispatch<DoAfterSyncPreparedPayload<ViewStartChatOrReusePayload>>({
@@ -1232,8 +1243,6 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
             return;
         }
 
-        // TODO: Immutable DMs replaces this
-
         const client = MatrixClientPeg.safeGet();
         const dmRoom = findDMForUser(client, userId);
 
@@ -1243,6 +1252,25 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 room_id: dmRoom.roomId,
                 metricsTrigger: "MessageUser",
             });
+        } else if (isDoctor(userId)) {
+            // meditalk: For doctor communication, use ensureDoctorDMExists with forced encryption
+            try {
+                const roomId = await ensureDoctorDMExists(client, userId);
+                if (roomId) {
+                    dis.dispatch<ViewRoomPayload>({
+                        action: Action.ViewRoom,
+                        room_id: roomId,
+                        metricsTrigger: "MessageUser",
+                    });
+                }
+            } catch (error) {
+                console.error("Failed to create encrypted DM with doctor:", error);
+                // Fallback to regular start_chat action
+                dis.dispatch({
+                    action: "start_chat",
+                    user_id: userId,
+                });
+            }
         } else {
             dis.dispatch({
                 action: "start_chat",
@@ -1252,11 +1280,13 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     }
 
     // meditalk
-    private sendMessageToUser(userId: string, message: string, htmlMessage?: string): void { // meditalk: add htmlMessage param
+    private sendMessageToUser(userId: string, message: string, htmlMessage?: string): void {
+        // meditalk: add htmlMessage param
         const client = MatrixClientPeg.safeGet();
         const dmRoom = findDMForUser(client, userId);
         if (dmRoom) {
-            if (htmlMessage) { // meditalk: check for htmlMessage
+            if (htmlMessage) {
+                // meditalk: check for htmlMessage
                 client.sendHtmlMessage(dmRoom.roomId, null, message, htmlMessage);
             } else {
                 client.sendTextMessage(dmRoom.roomId, null, message); // meditalk: use sendTextMessage for plain text

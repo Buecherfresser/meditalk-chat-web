@@ -30,6 +30,8 @@ import { PosthogAnalytics } from "../../../PosthogAnalytics";
 enum RegistrationField {
     Email = "field_email",
     PhoneNumber = "field_phone_number",
+    FirstName = "field_first_name",
+    LastName = "field_last_name",
     Username = "field_username",
     Password = "field_password",
     PasswordConfirm = "field_password_confirm",
@@ -50,6 +52,8 @@ interface IProps {
     defaultEmail?: string;
     defaultPhoneCountry?: string;
     defaultPhoneNumber?: string;
+    defaultFirstName?: string;
+    defaultLastName?: string;
     defaultUsername?: string;
     defaultPassword?: string;
     flows: {
@@ -75,6 +79,8 @@ interface IState {
     fieldValid: Partial<Record<RegistrationField, boolean>>;
     // The ISO2 country code selected in the phone number entry
     phoneCountry?: string;
+    firstName: string;
+    lastName: string;
     username: string;
     email: string;
     phoneNumber: string;
@@ -90,6 +96,8 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
     private [RegistrationField.Email]: Field | null = null;
     private [RegistrationField.Password]: Field | null = null;
     private [RegistrationField.PasswordConfirm]: Field | null = null;
+    private [RegistrationField.FirstName]: Field | null = null;
+    private [RegistrationField.LastName]: Field | null = null;
     private [RegistrationField.Username]: Field | null = null;
     private [RegistrationField.PhoneNumber]: Field | null = null;
 
@@ -104,6 +112,8 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
         this.state = {
             fieldValid: {},
             phoneCountry: this.props.defaultPhoneCountry,
+            firstName: this.props.defaultFirstName || "",
+            lastName: this.props.defaultLastName || "",
             username: this.props.defaultUsername || "",
             email: this.props.defaultEmail || "",
             phoneNumber: this.props.defaultPhoneNumber || "",
@@ -143,15 +153,17 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
         }
     };
 
-    private doSubmit(
+    private async doSubmit(
         ev: BaseSyntheticEvent<Event, EventTarget & HTMLFormElement, EventTarget & HTMLFormElement>,
-    ): void {
+    ): Promise<void> {
         PosthogAnalytics.instance.setAuthenticationType("Password");
 
         const email = this.state.email.trim();
+        // Generate username from first and last name
+        const generatedUsername = await this.generateUsername(this.state.firstName.trim(), this.state.lastName.trim());
 
         const promise = this.props.onRegisterClick({
-            username: this.state.username.trim(),
+            username: generatedUsername,
             password: this.state.password.trim(),
             email: email,
             phoneCountry: this.state.phoneCountry,
@@ -175,7 +187,8 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
         }
 
         const fieldIDsInDisplayOrder = [
-            RegistrationField.Username,
+            RegistrationField.FirstName,
+            RegistrationField.LastName,
             RegistrationField.Password,
             RegistrationField.PasswordConfirm,
             RegistrationField.Email,
@@ -327,11 +340,112 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
         ],
     });
 
+    private onFirstNameChange = (ev: React.ChangeEvent<HTMLInputElement>): void => {
+        this.setState({
+            firstName: ev.target.value,
+        });
+    };
+
+    private onLastNameChange = (ev: React.ChangeEvent<HTMLInputElement>): void => {
+        this.setState({
+            lastName: ev.target.value,
+        });
+    };
+
+    private generateUsername = async (firstName: string, lastName: string): Promise<string> => {
+        if (!firstName || !lastName) return "";
+
+        // Create base username from first and last name
+        const baseUsername = `${firstName.toLowerCase()}.${lastName.toLowerCase()}`
+            .replace(/[^a-z0-9.-]/g, "") // Remove special characters except dots and hyphens
+            .replace(/\.+/g, ".") // Replace multiple dots with single dot
+            .replace(/^\.|\.$/, ""); // Remove leading/trailing dots
+
+        if (!this.props.matrixClient || !baseUsername) {
+            return baseUsername;
+        }
+
+        // Check if base username is available
+        try {
+            const available = await this.props.matrixClient.isUsernameAvailable(baseUsername);
+            if (available) {
+                return baseUsername;
+            }
+        } catch {
+            // If we can't check availability, just return the base username
+            return baseUsername;
+        }
+
+        // If base username is taken, try appending numbers
+        for (let i = 1; i <= 999; i++) {
+            const numberedUsername = `${baseUsername}.${i}`;
+            try {
+                const available = await this.props.matrixClient.isUsernameAvailable(numberedUsername);
+                if (available) {
+                    return numberedUsername;
+                }
+            } catch {
+                // If we can't check availability, continue trying
+                continue;
+            }
+        }
+
+        // If all numbered variants are taken, return the base with a random number
+        const randomNum = Math.floor(Math.random() * 10000);
+        return `${baseUsername}.${randomNum}`;
+    };
+
     private onUsernameChange = (ev: React.ChangeEvent<HTMLInputElement>): void => {
         this.setState({
             username: ev.target.value,
         });
     };
+
+    private onFirstNameValidate = async (fieldState: IFieldState): Promise<IValidationResult> => {
+        const result = await this.validateFirstNameRules(fieldState);
+        this.markFieldValid(RegistrationField.FirstName, !!result.valid);
+        return result;
+    };
+
+    private onLastNameValidate = async (fieldState: IFieldState): Promise<IValidationResult> => {
+        const result = await this.validateLastNameRules(fieldState);
+        this.markFieldValid(RegistrationField.LastName, !!result.valid);
+        return result;
+    };
+
+    private validateFirstNameRules = withValidation({
+        description: () => "Bitte geben Sie Ihren Vornamen ein",
+        hideDescriptionIfValid: true,
+        rules: [
+            {
+                key: "required",
+                test: ({ value, allowEmpty }) => allowEmpty || !!value?.trim(),
+                invalid: () => "Vorname ist erforderlich",
+            },
+            {
+                key: "minLength",
+                test: ({ value }) => !value || value.trim().length >= 1,
+                invalid: () => "Vorname darf nicht leer sein",
+            },
+        ],
+    });
+
+    private validateLastNameRules = withValidation({
+        description: () => "Bitte geben Sie Ihren Nachnamen ein",
+        hideDescriptionIfValid: true,
+        rules: [
+            {
+                key: "required",
+                test: ({ value, allowEmpty }) => allowEmpty || !!value?.trim(),
+                invalid: () => "Nachname ist erforderlich",
+            },
+            {
+                key: "minLength",
+                test: ({ value }) => !value || value.trim().length >= 1,
+                invalid: () => "Nachname darf nicht leer sein",
+            },
+        ],
+    });
 
     private onUsernameValidate = async (fieldState: IFieldState): Promise<IValidationResult> => {
         const result = await this.validateUsernameRules(fieldState);
@@ -472,7 +586,7 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
                 value={this.state.password}
                 onChange={this.onPasswordChange}
                 onValidate={this.onPasswordValidate}
-                userInputs={[this.state.username]}
+                userInputs={[this.state.firstName, this.state.lastName, this.state.username]}
                 tooltipAlignment={this.tooltipAlignment()}
             />
         );
@@ -525,24 +639,86 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
         );
     }
 
-    public renderUsername(): ReactNode {
+    public renderFirstName(): ReactNode {
         return (
             <Field
-                id="mx_RegistrationForm_username"
+                id="mx_RegistrationForm_firstName"
                 ref={(field) => {
-                    this[RegistrationField.Username] = field;
+                    this[RegistrationField.FirstName] = field;
                 }}
                 type="text"
                 autoFocus={true}
-                label={_t("common|username")}
-                placeholder={_t("common|username")}
-                value={this.state.username}
-                onChange={this.onUsernameChange}
-                onValidate={this.onUsernameValidate}
+                label="Vorname"
+                placeholder="Vorname"
+                value={this.state.firstName}
+                onChange={this.onFirstNameChange}
+                onValidate={this.onFirstNameValidate}
                 tooltipAlignment={this.tooltipAlignment()}
                 autoCorrect="off"
-                autoCapitalize="none"
+                autoCapitalize="words"
             />
+        );
+    }
+
+    public renderLastName(): ReactNode {
+        return (
+            <Field
+                id="mx_RegistrationForm_lastName"
+                ref={(field) => {
+                    this[RegistrationField.LastName] = field;
+                }}
+                type="text"
+                label="Nachname"
+                placeholder="Nachname"
+                value={this.state.lastName}
+                onChange={this.onLastNameChange}
+                onValidate={this.onLastNameValidate}
+                tooltipAlignment={this.tooltipAlignment()}
+                autoCorrect="off"
+                autoCapitalize="words"
+            />
+        );
+    }
+
+    public renderUsername(): ReactNode {
+        // Preview of the username that will be generated
+        const previewUsername =
+            this.state.firstName && this.state.lastName
+                ? `${this.state.firstName.toLowerCase()}.${this.state.lastName.toLowerCase()}`
+                      .replace(/[^a-z0-9.-]/g, "")
+                      .replace(/\.+/g, ".")
+                      .replace(/^\.|\.$/, "")
+                : "";
+
+        return (
+            <div
+                className="mx_RegistrationForm_usernamePreview"
+                style={{
+                    margin: "8px 0",
+                    padding: "8px",
+                    backgroundColor: "#f5f5f5",
+                    borderRadius: "4px",
+                    fontSize: "14px",
+                    color: "#666",
+                }}
+            >
+                <strong>Ihr Benutzername wird sein:</strong> {previewUsername || "vorname.nachname"}
+                {previewUsername && (
+                    <span style={{ fontSize: "12px", display: "block", marginTop: "4px" }}>
+                        (Eine Nummer wird hinzugefügt, falls dieser Benutzername bereits vergeben ist)
+                    </span>
+                )}
+                <Field
+                    id="mx_RegistrationForm_username"
+                    ref={(field) => {
+                        this[RegistrationField.Username] = field;
+                    }}
+                    type="hidden"
+                    value={this.state.username}
+                    onChange={this.onUsernameChange}
+                    onValidate={this.onUsernameValidate}
+                />
+            </div>
         );
     }
 
@@ -551,7 +727,7 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
             <input
                 className="mx_Login_submit"
                 type="submit"
-                value={_t("action|register")}
+                value="Patienten-Konto erstellen"
                 disabled={!this.props.canSubmit}
             />
         );
@@ -593,7 +769,11 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
         return (
             <div>
                 <form onSubmit={this.onSubmit}>
-                    <div className="mx_AuthBody_fieldRow">{this.renderUsername()}</div>
+                    <div className="mx_AuthBody_fieldRow">
+                        {this.renderFirstName()}
+                        {this.renderLastName()}
+                    </div>
+                    {this.renderUsername()}
                     {passwordFields}
                     <div className="mx_AuthBody_fieldRow">
                         {this.renderEmail()}

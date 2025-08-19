@@ -601,6 +601,8 @@ export default class Registration extends React.Component<IProps, IState> {
                 <React.Fragment>
                     {ssoSection}
                     <RegistrationForm
+                        defaultFirstName={this.state.formVals.firstName}
+                        defaultLastName={this.state.formVals.lastName}
                         defaultUsername={this.state.formVals.username}
                         defaultEmail={this.state.formVals.email}
                         defaultPhoneCountry={this.state.formVals.phoneCountry}
@@ -739,18 +741,14 @@ export default class Registration extends React.Component<IProps, IState> {
                 <Fragment>
                     <div className="mx_Register_mainContent">
                         <AuthHeaderDisplay
-                            title={_t("auth|create_account_title")}
-                            serverPicker={
-                                <ServerPicker
-                                    title={_t("auth|server_picker_title_registration")}
-                                    dialogTitle={_t("auth|server_picker_dialog_title")}
-                                    serverConfig={this.props.serverConfig}
-                                    onServerConfigChange={
-                                        this.state.doingUIAuth ? undefined : this.props.onServerConfigChange
-                                    }
-                                />
-                            }
+                            title="Patienten-Konto erstellen"
                         >
+                            <div className="mx_MeditalkAuth_header">
+                                <h2>Bei Meditalk registrieren</h2>
+                                <p className="mx_MeditalkAuth_subtitle">
+                                    Sichere Kommunikation mit Ihrem Arzt
+                                </p>
+                            </div>
                             {errorText}
                             {serverDeadSection}
                         </AuthHeaderDisplay>

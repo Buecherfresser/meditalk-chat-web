@@ -16,7 +16,7 @@ RUN yarn --network-timeout=200000 install
 RUN /src/scripts/docker-package.sh
 
 # Copy the config now so that we don't create another layer in the app image
-RUN cp /src/config.sample.json /src/webapp/config.json
+RUN cp /src/config.json /src/webapp/config.json
 
 # App
 FROM nginxinc/nginx-unprivileged:alpine-slim@sha256:2acffd86b1bdefb8fa6b48b6e9aadf75430e8ab9c43c54c515ea7df77897f987
@@ -41,6 +41,6 @@ RUN rm -rf /usr/share/nginx/html \
 USER nginx
 
 # HTTP listen port
-ENV ELEMENT_WEB_PORT=80
+ENV ELEMENT_WEB_PORT=8001
 
 HEALTHCHECK --start-period=5s CMD wget -q --spider http://localhost:$ELEMENT_WEB_PORT/config.json

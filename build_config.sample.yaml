@@ -23,4 +23,3 @@ modules:
 
     # An example of pulling a module from local filesystem during development
     # - "file:/home/user/development/element-web-ilag-module"
-    - "file:/Users/jonas/Documents/Projekte/Meditalk/meditalk-matrix/element-web-ilag-module"

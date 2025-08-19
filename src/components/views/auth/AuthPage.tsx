@@ -10,7 +10,6 @@ Please see LICENSE files in the repository root for full details.
 import React from "react";
 
 import SdkConfig from "../../../SdkConfig";
-import AuthFooter from "./AuthFooter";
 
 export default class AuthPage extends React.PureComponent<React.PropsWithChildren> {
     private static welcomeBackgroundUrl?: string;
@@ -70,7 +69,6 @@ export default class AuthPage extends React.PureComponent<React.PropsWithChildre
                         {this.props.children}
                     </div>
                 </div>
-                <AuthFooter />
             </div>
         );
     }

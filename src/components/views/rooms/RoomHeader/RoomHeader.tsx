@@ -338,14 +338,14 @@ export default function RoomHeader({
                         joinCallButton
                     ) : (
                         <>
-                            {!isVideoRoom && videoCallButton}
-                            {!useElementCallExclusively && !isVideoRoom && voiceCallButton}
+                            {/*!isVideoRoom && videoCallButton*/}
+                            {/*!useElementCallExclusively && !isVideoRoom && voiceCallButton*/}
                         </>
                     )}
 
                     {showChatButton && <VideoRoomChatButton room={room} />}
 
-                    <Tooltip label={_t("common|threads")}>
+                    {/* <Tooltip label={_t("common|threads")}>
                         <IconButton
                             indicator={notificationLevelToIndicator(threadNotifications)}
                             onClick={(evt) => {
@@ -357,7 +357,7 @@ export default function RoomHeader({
                         >
                             <ToggleableIcon Icon={ThreadsIcon} phase={RightPanelPhases.ThreadPanel} />
                         </IconButton>
-                    </Tooltip>
+                    </Tooltip> */}
                     {notificationsEnabled && (
                         <Tooltip label={_t("notifications|enable_prompt_toast_title")}>
                             <IconButton
