@@ -782,6 +782,21 @@ export default class RegistrationForm extends React.PureComponent<IProps, IState
                     {emailHelperText}
                     {registerButton}
                 </form>
+                <div className="mx_RegistrationForm_footer">
+                    <p>
+                        <small>
+                            This software is based on Element Web and modified for Meditalk. Source code and
+                            modifications are available under AGPL-3.0 license at:{" "}
+                            <a
+                                href="https://github.com/Buecherfresser/meditalk-chat-web"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                github.com/Buecherfresser/meditalk-chat-web
+                            </a>
+                        </small>
+                    </p>
+                </div>
             </div>
         );
     }

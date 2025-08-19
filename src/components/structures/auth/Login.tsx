@@ -537,14 +537,27 @@ export default class LoginComponent extends React.PureComponent<IProps, IState> 
                             Meditalk Anmeldung
                             {loader}
                         </h1>
-                        <p className="mx_MeditalkAuth_subtitle">
-                            Sichere Kommunikation zwischen Arzt und Patient
-                        </p>
+                        <p className="mx_MeditalkAuth_subtitle">Sichere Kommunikation zwischen Arzt und Patient</p>
                     </div>
                     {errorTextSection}
                     {serverDeadSection}
                     {this.renderLoginComponentForFlows()}
                     {footer}
+                    <div className="mx_Login_footer">
+                        <p>
+                            <small>
+                                This software is based on Element Web and modified for Meditalk. Source code and
+                                modifications are available under AGPL-3.0 license at:{" "}
+                                <a
+                                    href="https://github.com/Buecherfresser/meditalk-chat-web"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    github.com/Buecherfresser/meditalk-chat-web
+                                </a>
+                            </small>
+                        </p>
+                    </div>
                 </AuthBody>
             </AuthPage>
         );

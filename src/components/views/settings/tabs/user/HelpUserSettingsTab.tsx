@@ -311,6 +311,19 @@ export default class HelpUserSettingsTab extends React.Component<EmptyObject, IS
                             {_t("setting|help_about|clear_cache_reload")}
                         </AccessibleButton>
                     </SettingsSubsection>
+                    <SettingsSubsection heading="Source Code & License">
+                        <SettingsSubsectionText>
+                            This software is based on Element Web and modified for Meditalk. Source code and
+                            modifications are available under AGPL-3.0 license at:{" "}
+                            <a
+                                href="https://github.com/Buecherfresser/meditalk-chat-web"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                github.com/Buecherfresser/meditalk-chat-web
+                            </a>
+                        </SettingsSubsectionText>
+                    </SettingsSubsection>
                 </SettingsSection>
             </SettingsTab>
         );

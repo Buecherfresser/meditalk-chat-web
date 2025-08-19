@@ -7,10 +7,26 @@
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=element-web&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=element-web)
 [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=element-web&metric=bugs)](https://sonarcloud.io/summary/new_code?id=element-web)
 
-# Element
+# Meditalk
 
-Element (formerly known as Vector and Riot) is a Matrix web client built using the [Matrix
-JS SDK](https://github.com/matrix-org/matrix-js-sdk).
+**This is a modified version of Element Web for medical communication between doctors and patients.**
+
+This software is based on Element (formerly known as Vector and Riot), a Matrix web client built using the [Matrix JS SDK](https://github.com/matrix-org/matrix-js-sdk).
+
+## Modifications for Meditalk
+
+This version has been customized for secure doctor-patient communication with features like:
+
+- Prescription request functionality
+- Medical practice contact features
+- Specialized UI for healthcare workflows
+
+## Source Code & License Compliance
+
+This software is licensed under AGPL-3.0. In compliance with the license requirements, all source code and modifications are available at:
+**[https://github.com/Buecherfresser/meditalk-chat-web](https://github.com/Buecherfresser/meditalk-chat-web)**
+
+The original Element Web source code is available at: [https://github.com/element-hq/element-web](https://github.com/element-hq/element-web)
 
 # Supported Environments
 

@@ -98,8 +98,13 @@ const HomePage: React.FC<IProps> = ({ justRegistered = false }) => {
         introSection = (
             <React.Fragment>
                 <img src={logoUrl} alt={config.brand} />
-                <h1>{_tDom("onboarding|intro_welcome", { appName: config.brand })}</h1>
-                <h2>{_tDom("onboarding|intro_byline")}</h2>
+                {/* <h1>{_tDom("onboarding|intro_welcome", { appName: config.brand })}</h1> */}
+                {/* <h2>{_tDom("onboarding|intro_byline")}</h2> */}
+                <h1>Willkommen bei Meditalk</h1>
+                <h2>
+                    Dein Patienten-Portal für die Hausarztpraxis Dr. Jochen Drechsel basierend auf Element Web und
+                    Matrix
+                </h2>
             </React.Fragment>
         );
     }
@@ -115,6 +120,21 @@ const HomePage: React.FC<IProps> = ({ justRegistered = false }) => {
                     <AccessibleButton onClick={onClickContactPractice} className="mx_HomePage_button_createGroup">
                         Praxis kontaktieren
                     </AccessibleButton>
+                </div>
+                <div className="mx_HomePage_footer">
+                    <p>
+                        <small>
+                            This software is based on Element Web and modified for Meditalk. Source code and
+                            modifications are available under AGPL-3.0 license at:{" "}
+                            <a
+                                href="https://github.com/Buecherfresser/meditalk-chat-web"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                github.com/Buecherfresser/meditalk-chat-web
+                            </a>
+                        </small>
+                    </p>
                 </div>
             </div>
         </AutoHideScrollbar>
