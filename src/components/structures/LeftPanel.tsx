@@ -6,34 +6,25 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX } from "react";
-import { createRef } from "react";
+import React, { createRef } from "react";
 import classNames from "classnames";
 
 import dis from "../../dispatcher/dispatcher";
 import { _t } from "../../languageHandler";
-import LegacyRoomList from "../views/rooms/LegacyRoomList";
 import LegacyCallHandler, { LegacyCallHandlerEvent } from "../../LegacyCallHandler";
 import { HEADER_HEIGHT } from "../views/rooms/RoomSublist";
 import { Action } from "../../dispatcher/actions";
-import RoomSearch from "./RoomSearch";
 import type ResizeNotifier from "../../utils/ResizeNotifier";
 import SpaceStore from "../../stores/spaces/SpaceStore";
-import { MetaSpace, type SpaceKey, UPDATE_SELECTED_SPACE } from "../../stores/spaces";
-import { getKeyBindingsManager } from "../../KeyBindingsManager";
+import { type SpaceKey, UPDATE_SELECTED_SPACE } from "../../stores/spaces";
 import UIStore from "../../stores/UIStore";
-import { type IState as IRovingTabIndexState } from "../../accessibility/RovingTabIndex";
-import LegacyRoomListHeader from "../views/rooms/LegacyRoomListHeader";
 import { BreadcrumbsStore } from "../../stores/BreadcrumbsStore";
 import RoomListStore, { LISTS_UPDATE_EVENT } from "../../stores/room-list/RoomListStore";
 import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import IndicatorScrollbar from "./IndicatorScrollbar";
 import RoomBreadcrumbs from "../views/rooms/RoomBreadcrumbs";
-import { KeyBindingAction } from "../../accessibility/KeyboardShortcuts";
-import AccessibleButton, { type ButtonEvent } from "../views/elements/AccessibleButton";
-import PosthogTrackers from "../../PosthogTrackers";
+import AccessibleButton from "../views/elements/AccessibleButton";
 import type PageType from "../../PageTypes";
-import { Landmark, LandmarkNavigation } from "../../accessibility/LandmarkNavigation";
 import SettingsStore from "../../settings/SettingsStore";
 import { RoomListPanel } from "../views/rooms/RoomListPanel";
 
@@ -56,8 +47,7 @@ interface IState {
 
 export default class LeftPanel extends React.Component<IProps, IState> {
     private listContainerRef = createRef<HTMLDivElement>();
-    private roomListRef = createRef<LegacyRoomList>();
-    private focusedElement: Element | null = null;
+
     private isDoingStickyHeaders = false;
 
     public constructor(props: IProps) {
@@ -111,15 +101,6 @@ export default class LeftPanel extends React.Component<IProps, IState> {
 
     private updateActiveSpace = (activeSpace: SpaceKey): void => {
         this.setState({ activeSpace });
-    };
-
-    private onDialPad = (): void => {
-        dis.fire(Action.OpenDialPad);
-    };
-
-    private onExplore = (ev: ButtonEvent): void => {
-        dis.fire(Action.ViewRoomDirectory);
-        PosthogTrackers.trackInteraction("WebLeftPanelExploreRoomsButton", ev);
     };
 
     private refreshStickyHeaders = (): void => {
@@ -287,39 +268,6 @@ export default class LeftPanel extends React.Component<IProps, IState> {
         this.handleStickyHeaders(list);
     };
 
-    private onFocus = (ev: React.FocusEvent): void => {
-        this.focusedElement = ev.target;
-    };
-
-    private onBlur = (): void => {
-        this.focusedElement = null;
-    };
-
-    private onKeyDown = (ev: React.KeyboardEvent, state?: IRovingTabIndexState): void => {
-        if (!this.focusedElement) return;
-
-        const action = getKeyBindingsManager().getRoomListAction(ev);
-        switch (action) {
-            case KeyBindingAction.NextRoom:
-                if (!state) {
-                    ev.stopPropagation();
-                    ev.preventDefault();
-                    this.roomListRef.current?.focus();
-                }
-                break;
-        }
-
-        const navAction = getKeyBindingsManager().getNavigationAction(ev);
-        if (navAction === KeyBindingAction.PreviousLandmark || navAction === KeyBindingAction.NextLandmark) {
-            ev.stopPropagation();
-            ev.preventDefault();
-            LandmarkNavigation.findAndFocusNextLandmark(
-                Landmark.ROOM_SEARCH,
-                navAction === KeyBindingAction.PreviousLandmark,
-            );
-        }
-    };
-
     private renderBreadcrumbs(): React.ReactNode {
         if (this.state.showBreadcrumbs === BreadcrumbsMode.Legacy && !this.props.isMinimized) {
             return (
@@ -335,20 +283,6 @@ export default class LeftPanel extends React.Component<IProps, IState> {
         }
     }
 
-    private renderSearchDialExplore(): React.ReactNode {
-        return (
-            <div
-                className="mx_LeftPanel_filterContainer"
-                onFocus={this.onFocus}
-                onBlur={this.onBlur}
-                onKeyDown={this.onKeyDown}
-                role="search"
-            >
-                <RoomSearch isMinimized={this.props.isMinimized} />
-            </div>
-        );
-    }
-
     // Patient Portal: Render dedicated patient actions section
     // meditalk code
     private renderPatientActions(): React.ReactNode {
@@ -361,7 +295,7 @@ export default class LeftPanel extends React.Component<IProps, IState> {
                         onClick={this.onPrescriptionRequest}
                         title="Rezept anfordern"
                     >
-                        <div className="mx_LeftPanel_patientActionButton_icon mx_LeftPanel_prescriptionButton_icon"></div>
+                        <div className="mx_LeftPanel_patientActionButton_icon mx_LeftPanel_prescriptionButton_icon" />
                         <span className="mx_LeftPanel_patientActionButton_name">Rezept anfordern</span>
                     </AccessibleButton>
                     <AccessibleButton
@@ -369,7 +303,7 @@ export default class LeftPanel extends React.Component<IProps, IState> {
                         onClick={this.onContactPractice}
                         title="Praxis kontaktieren"
                     >
-                        <div className="mx_LeftPanel_patientActionButton_icon mx_LeftPanel_contactPracticeButton_icon"></div>
+                        <div className="mx_LeftPanel_patientActionButton_icon mx_LeftPanel_contactPracticeButton_icon" />
                         <span className="mx_LeftPanel_patientActionButton_name">Praxis kontaktieren</span>
                     </AccessibleButton>
                 </div>
@@ -395,7 +329,6 @@ export default class LeftPanel extends React.Component<IProps, IState> {
             mx_LeftPanel_minimized: this.props.isMinimized,
         });
 
-        const roomListClasses = classNames("mx_LeftPanel_actualRoomListContainer", "mx_AutoHideScrollbar");
         if (useNewRoomList) {
             return (
                 <div className={containerClasses}>
@@ -406,19 +339,6 @@ export default class LeftPanel extends React.Component<IProps, IState> {
             );
         }
 
-        const roomList = (
-            <LegacyRoomList
-                onKeyDown={this.onKeyDown}
-                resizeNotifier={this.props.resizeNotifier}
-                onFocus={this.onFocus}
-                onBlur={this.onBlur}
-                isMinimized={this.props.isMinimized}
-                activeSpace={this.state.activeSpace}
-                onResize={this.refreshStickyHeaders}
-                onListCollapse={this.refreshStickyHeaders}
-                ref={this.roomListRef}
-            />
-        );
         return (
             <div className={containerClasses}>
                 <div className="mx_LeftPanel_roomListContainer">

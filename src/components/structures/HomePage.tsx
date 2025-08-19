@@ -26,13 +26,11 @@ import PosthogTrackers from "../../PosthogTrackers";
 import EmbeddedPage from "./EmbeddedPage";
 
 const onClickPrescriptionRequest = (ev: ButtonEvent): void => {
-    PosthogTrackers.trackInteraction("WebHomeCreateChatButton", ev);
-    dis.dispatch({ action: Action.OpenPrescriptionDialog });
+    dis.fire(Action.OpenPrescriptionDialog);
 };
 
 const onClickContactPractice = (ev: ButtonEvent): void => {
-    PosthogTrackers.trackInteraction("WebHomeCreateRoomButton", ev);
-    dis.dispatch({ action: Action.CreateChat });
+    dis.fire(Action.ContactPractice);
 };
 
 interface IProps {
